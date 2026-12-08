@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRIVATE HELICOPTERS — Luxury Aviation Store</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05070A',
+            slateDark: '#0D121A',
+            cardDark: '#11161F',
+            royalBlue: '#2563EB',
+            skyAccent: '#3B82F6',
+          },
+          keyframes: {
+            rotorSpin: {
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
+            },
+            shimmer: {
+              '100%': { transform: 'translateX(100%)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+          },
+          animation: {
+            rotor: 'rotorSpin 1.1s linear infinite',
+            floatSlow: 'floatSlow 6s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Embedded Styles (No external style.css needed) -->
+  <style type="text/tailwindcss">
+
+    @layer utilities {
+      /* Glassmorphism Navbar */
+      .glass-nav {
+        background: rgba(5, 7, 10, 0.78);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(59, 130, 246, 0.16);
+      }
+
+      /* Premium Card Styling */
+      .luxury-card {
+        background: linear-gradient(165deg, rgba(20, 27, 38, 0.92) 0%, rgba(10, 14, 21, 0.98) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 0.45s ease,
+                    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      .luxury-card:hover {
+        transform: translateY(-10px);
+        border-color: rgba(59, 130, 246, 0.55);
+        box-shadow: 0 26px 60px -15px rgba(37, 99, 235, 0.28), 0 0 25px rgba(37, 99, 235, 0.12);
+      }
+
+      /* Button Shimmer Effect */
+      .btn-shimmer {
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-shimmer::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+        transition: transform 0.65s ease;
+      }
+      .btn-shimmer:hover::after {
+        transform: translateX(100%);
+      }
+
+      /* Scroll & Staggered Reveal Animations */
+      .reveal {
+        opacity: 0;
+        transform: translateY(34px);
+        transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Simultaneous Helicopter Image Reveal */
+      .heli-img-reveal {
+        opacity: 0;
+        transform: scale(1.09);
+        transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .heli-img-reveal.loaded {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Sequential Hero Text Stagger */
+      .hero-stagger {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .hero-stagger.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-white">
+
+  <!-- =========================================================
+       INTRO SPLASH ANIMATION OVERLAY
+  ========================================================== -->
+  <div id="intro-overlay" class="fixed inset-0 z-[100] bg-[#040609] flex flex-col items-center justify-center transition-all duration-1000 ease-out">
+    <div class="relative flex items-center justify-center w-36 h-36 mb-8">
+      <!-- Outer Glow Ring -->
+      <div class="absolute inset-0 rounded-full border border-blue-500/30 animate-ping"></div>
+      <div class="absolute inset-2 rounded-full border-2 border-dashed border-blue-400/50 animate-spin" style="animation-duration: 6s;"></div>
+      <!-- Helicopter Rotor Blades SVG -->
+      <svg class="w-24 h-24 text-blue-500 animate-rotor" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="6" fill="#FFFFFF" />
+        <rect x="6" y="47.5" width="88" height="5" rx="2.5" fill="url(#bladeGrad)" />
+        <rect x="47.5" y="6" width="5" height="88" rx="2.5" fill="url(#bladeGrad)" />
+        <defs>
+          <linearGradient id="bladeGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3B82F6" stop-opacity="0.1" />
+            <stop offset="0.5" stop-color="#FFFFFF" />
+            <stop stop-color="#2563EB" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <p class="text-xs tracking-[0.45em] text-blue-400 uppercase mb-2 animate-pulse">Bespoke Executive Aviation</p>
+    <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-[0.22em] text-white text-center px-4">
+      PRIVATE HELICOPTERS
+    </h1>
+    <div class="w-48 h-[2px] bg-slate-800 mt-6 overflow-hidden rounded-full">
+      <div id="intro-progress" class="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-white w-0 transition-all duration-1000 ease-out"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NAVIGATION BAR
+  ========================================================== -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-500 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-slate-900 border border-blue-400/40 flex items-center justify-center shadow-lg shadow-blue-600/20 group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M12 7v4m-4 0h8l2 4H6l2-4zm-3 6h14M8 17v2m8-2v2" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display text-lg sm:text-xl font-bold tracking-[0.16em] text-white block leading-none">
+            PRIVATE
+          </span>
+          <span class="text-[10px] tracking-[0.34em] text-blue-400 uppercase font-semibold block mt-1">
+            HELICOPTERS
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#home" class="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-blue-500 hover:after:w-full after:transition-all">Bosh Sahifa</a>
+        <a href="#about" class="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-blue-500 hover:after:w-full after:transition-all">Biz Haqimizda</a>
+        <a href="#fleet" class="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-blue-500 hover:after:w-full after:transition-all">Vertolyotlar (12)</a>
+        <a href="#why-us" class="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-blue-500 hover:after:w-full after:transition-all">Afzalliklar</a>
+        <a href="#contact" class="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-blue-500 hover:after:w-full after:transition-all">Aloqa</a>
+      </nav>
+
+      <!-- Action CTA + Mobile Menu Button -->
+      <div class="flex items-center gap-3">
+        <a href="#fleet" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold tracking-wider uppercase shadow-lg shadow-blue-600/30 transition-all btn-shimmer">
+          Katalogni Ko‘rish
+        </a>
+        <button id="mobile-menu-btn" aria-label="Menyuni ochish" class="md:hidden p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white hover:border-blue-500 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-[#0A0E16]/95 backdrop-blur-xl border-b border-slate-800 px-6 py-5 space-y-4">
+      <a href="#home" class="block text-sm font-medium text-slate-200 hover:text-blue-400">Bosh Sahifa</a>
+      <a href="#about" class="block text-sm font-medium text-slate-200 hover:text-blue-400">Biz Haqimizda</a>
+      <a href="#fleet" class="block text-sm font-medium text-slate-200 hover:text-blue-400">Vertolyotlar (12)</a>
+      <a href="#why-us" class="block text-sm font-medium text-slate-200 hover:text-blue-400">Nega Aynan Biz</a>
+      <a href="#contact" class="block text-sm font-medium text-slate-200 hover:text-blue-400">Bog‘lanish</a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO SECTION
+  ========================================================== -->
+  <section id="home" class="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+    <!-- Background Image + Luxury Dark Overlay -->
+    <div class="absolute inset-0 z-0">
+      <img
+        src=""
+        alt="Luxury Private Helicopter"
+        class="w-full h-full object-cover object-center scale-105 opacity-40"
+        onerror="this.onerror=null;this.src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlivtoB4CLz5X9K2noPgK5r_mtYHvzSBkyN1RsB7E8vIygQ-xrJTYpEqnq&s=10';"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#05070A] via-[#05070A]/85 to-[#05070A]/45"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#05070A] via-transparent to-[#05070A]/70"></div>
+    </div>
+
+    <!-- Ambient Blue Radial Glow -->
+    <div class="absolute -top-24 -left-24 w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-[130px] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="max-w-3xl">
+        <div class="hero-stagger inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-blue-950/60 border border-blue-500/30 text-blue-400 text-xs font-semibold tracking-[0.2em] uppercase mb-6">
+          <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+          Ultra-Luxury Private Aviation
+        </div>
+
+        <h1 class="hero-stagger font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.12] tracking-tight text-white mb-6">
+          OSMONDA MUTLAQ <br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-200 to-blue-500">
+            ERKINLIK VA HASHAMAT
+          </span>
+        </h1>
+
+        <p class="hero-stagger text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mb-10 font-light">
+          Dunyoning eng nufuzli 12 ta VIP va korporativ xususiy vertolyotlari kolleksiyasi. Maksimal xavfsizlik, qo‘lda ishlangan charm salonlar va cheksiz parvoz qulayligi bir makonda.
+        </p>
+
+        <div class="hero-stagger flex flex-wrap items-center gap-4">
+          <a href="#fleet" class="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm tracking-wider uppercase shadow-xl shadow-blue-600/30 transition-all btn-shimmer">
+            12 Ta Modelni Ko‘rish
+          </a>
+          <a href="#about" class="px-8 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm tracking-wider uppercase backdrop-blur-md transition-all">
+            Kompaniya Haqida
+          </a>
+        </div>
+
+        <!-- Luxury Key Metrics -->
+        <div class="hero-stagger grid grid-cols-3 gap-6 max-w-xl mt-14 pt-8 border-t border-white/10">
+          <div>
+            <p class="font-display text-2xl sm:text-3xl font-bold text-white">12</p>
+            <p class="text-xs text-slate-400 uppercase tracking-wider mt-1">VIP Modellar</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl sm:text-3xl font-bold text-blue-400">100%</p>
+            <p class="text-xs text-slate-400 uppercase tracking-wider mt-1">Sertifikatlangan</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl sm:text-3xl font-bold text-white">24/7</p>
+            <p class="text-xs text-slate-400 uppercase tracking-wider mt-1">Global Yetkazish</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABOUT US SECTION
+  ========================================================== -->
+  <section id="about" class="py-24 bg-[#080B11] border-y border-white/5 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 reveal">
+          <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+            <img
+              src=""
+              alt="VIP Aviation Craftsmanship"
+              class="w-full h-[420px] object-cover"
+              onerror="this.onerror=null;this.src='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQY_A2l_ccmzOvuYKiyzE8FB8OgTyZR0nJPKIdAqDS8ROo5bz9rYftHpEvb&s=10';"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05070A] via-transparent to-transparent"></div>
+            <div class="absolute bottom-6 left-6 right-6 p-5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10">
+              <p class="text-xs uppercase tracking-[0.25em] text-blue-400 font-semibold">Executive Standard</p>
+              <p class="text-sm text-slate-200 mt-1">Har bir havo kemasi xalqaro FAA va EASA standartlari asosida to‘liq texnik ko‘rikdan o‘tkazilgan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 reveal">
+          <span class="text-xs font-bold tracking-[0.3em] text-blue-400 uppercase">Biz Haqimizda</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-3 mb-6 leading-tight">
+            Xususiy Aviatsiya Olamidagi Eng Nufuzli Hamkoringiz
+          </h2>
+          <p class="text-slate-300 leading-relaxed mb-5">
+            <strong class="text-white">PRIVATE HELICOPTERS</strong> — bu davlat rahbarlari, yirik korporatsiyalar va shaxsiy kolleksionerlar uchun eng sara VIP vertolyotlarni yetkazib beruvchi xalqaro aviatsiya platformasi.
+          </p>
+          <p class="text-slate-400 leading-relaxed mb-8">
+            Biz Airbus Corporate Helicopters, Bell, Sikorsky, Leonardo va MD Helicopters kabi yetakchi ishlab chiqaruvchilarning eng yangi va cheklangan nashrdagi modellarini bevosita buyurtma asosida taqdim etamiz.
+          </p>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-[#0F141D] border border-white/5">
+              <h4 class="font-semibold text-white text-sm mb-1">Individual Interyer</h4>
+              <p class="text-xs text-slate-400">Italiya charmi, qimmatbaho yog‘och va shovqin yutuvchi VIP kabinalar.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#0F141D] border border-white/5">
+              <h4 class="font-semibold text-white text-sm mb-1">Xalqaro Logistika</h4>
+              <p class="text-xs text-slate-400">Dunyoning istalgan nuqtasiga rasmiylashtirish va yetkazib berish xizmati.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OUR HELICOPTERS (12 MODELS — 3 COLUMNS × 4 ROWS)
+  ========================================================== -->
+  <section id="fleet" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+        <span class="text-xs font-bold tracking-[0.32em] text-blue-400 uppercase">Exclusive Fleet</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold text-white mt-3 mb-4">
+          OUR HELICOPTERS
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          12 ta eng sara xususiy vertolyot modeli. Har bir vertolyotning 3 ta rakursdagi haqiqiy rasmlarini ko‘ring, to‘liq texnik xususiyatlar bilan tanishing va darhol buyurtma bering.
+        </p>
+      </div>
+
+      <!-- 3 Columns x 4 Rows Grid Container -->
+      <div id="helicopters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Populated dynamically via script.js (12 cards × 3 photos = 36 photos) -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       WHY CHOOSE US SECTION
+  ========================================================== -->
+  <section id="why-us" class="py-24 bg-[#080B11] border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+        <span class="text-xs font-bold tracking-[0.3em] text-blue-400 uppercase">Why Choose Us</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-3">
+          Nega Aynan PRIVATE HELICOPTERS?
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="luxury-card rounded-2xl p-8 reveal">
+          <div class="w-12 h-12 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Mutlaq Xavfsizlik Kafolati</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Ikki dvigatelli ishonchli tizimlar, zamonaviy Garmin/Honeywell avionikasi va zavod kafolati bilan ta’minlangan havo kemalari.
+          </p>
+        </div>
+
+        <div class="luxury-card rounded-2xl p-8 reveal">
+          <div class="w-12 h-12 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Bespoke VIP Saloni</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Mercedes-Benz Style, Hermès va Loro Piana dizayn studiyalari hamkorligida yaratilgan eksklyuziv interyerlar.
+          </p>
+        </div>
+
+        <div class="luxury-card rounded-2xl p-8 reveal">
+          <div class="w-12 h-12 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Tezkor Bitim va Konsyerj</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Shaxsiy aviatsiya maslahatchisi, uchuvchilar ekipajini tayyorlash va angar infratuzilmasi bo‘yicha to‘liq ko‘mak.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CONTACT US SECTION & FOOTER
+  ========================================================== -->
+  <section id="contact" class="py-24 relative border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="luxury-card rounded-3xl p-8 sm:p-14 flex flex-col lg:flex-row items-center justify-between gap-10 reveal">
+        <div class="max-w-xl">
+          <span class="text-xs font-bold tracking-[0.3em] text-blue-400 uppercase">Contact Us</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-3 mb-4">
+            Shaxsiy Konsultatsiya Uchun Bog‘laning
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            O‘zingizga mos vertolyotni tanlashda yordam kerakmi? Bizning VIP aviatsiya mutaxassislarimiz sizga 24/7 xizmat ko‘rsatishga tayyor.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+          <a href="#fleet" class="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-center font-semibold text-sm uppercase tracking-wider shadow-lg shadow-blue-600/25 transition-all btn-shimmer">
+            Vertolyot Tanlash
+          </a>
+          <a href="mailto:vip@privatehelicopters.com" class="px-8 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-center font-semibold text-sm uppercase tracking-wider transition-all">
+            Email Yozish
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-[#040609] border-t border-white/10 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <span class="font-display text-lg font-bold tracking-[0.18em] text-white">PRIVATE HELICOPTERS</span>
+        <p class="text-xs text-slate-500 mt-1">© 2026 Private Helicopters Luxury Store. Barcha huquqlar himoyalangan.</p>
+      </div>
+
+      <!-- Social Links: Instagram, Telegram, Email -->
+      <div class="flex items-center gap-6">
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm text-slate-300 hover:text-blue-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram
+        </a>
+
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm text-slate-300 hover:text-blue-400 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          Telegram
+        </a>
+
+        <a href="mailto:vip@privatehelicopters.com" class="flex items-center gap-2 text-sm text-slate-300 hover:text-blue-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Email
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       DETAILS MODAL (10 SPECIFICATIONS + 3 PHOTOS GALLERY)
+  ========================================================== -->
+  <div id="details-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="relative w-full max-w-4xl bg-[#0D121A] border border-blue-500/30 rounded-3xl overflow-hidden shadow-2xl my-8">
+      <!-- Close Button -->
+      <button id="close-details-btn" aria-label="Yopish" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-blue-600 text-white flex items-center justify-center border border-white/15 transition-colors">
+        ✕
+      </button>
+
+      <div class="grid lg:grid-cols-12">
+        <!-- Left: 3-Image Interactive Gallery -->
+        <div class="lg:col-span-6 bg-[#070A0F] p-5 flex flex-col justify-between">
+          <div class="relative h-64 sm:h-80 rounded-2xl overflow-hidden border border-white/10">
+            <img id="modal-main-img" src="" alt="Helicopter View" class="w-full h-full object-cover transition-all duration-500" />
+          </div>
+          <div id="modal-thumbs" class="grid grid-cols-3 gap-3 mt-4">
+            <!-- 3 Thumbnails rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Right: All 10 Required Specifications -->
+        <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="modal-year" class="px-3 py-1 rounded-full bg-blue-600/20 border border-blue-500/30 text-blue-400 text-xs font-bold"></span>
+              <span id="modal-price" class="text-xl sm:text-2xl font-display font-bold text-white"></span>
+            </div>
+            <h3 id="modal-name" class="font-display text-2xl sm:text-3xl font-bold text-white mb-5"></h3>
+
+            <div class="space-y-3 text-sm border-t border-white/10 pt-4">
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Maksimal uchish tezligi:</span>
+                <span id="modal-speed" class="text-white font-semibold text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Uchish masofasi:</span>
+                <span id="modal-range" class="text-white font-semibold text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Sig‘imi (yo‘lovchilar):</span>
+                <span id="modal-capacity" class="text-white font-semibold text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Dvigatel turi:</span>
+                <span id="modal-engine" class="text-white font-semibold text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Bagaj sig‘imi:</span>
+                <span id="modal-baggage" class="text-white font-semibold text-right"></span>
+              </div>
+              <div class="pt-2 border-t border-white/10">
+                <span class="text-slate-400 block mb-1">Salon va ichki jihozlari:</span>
+                <p id="modal-interior" class="text-slate-200 text-xs leading-relaxed"></p>
+              </div>
+              <div class="pt-2 border-t border-white/10">
+                <span class="text-slate-400 block mb-1">To‘liq texnik tavsif:</span>
+                <p id="modal-description" class="text-slate-300 text-xs leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <button id="modal-order-trigger" class="mt-6 w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-blue-600/30 transition-all btn-shimmer">
+            ORDER NOW
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ORDER MODAL (ONLY NAME & PHONE NUMBER)
+  ========================================================== -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-md bg-[#0D121A] border border-blue-500/40 rounded-3xl p-7 sm:p-8 shadow-2xl">
+      <button id="close-order-btn" aria-label="Yopish" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-blue-600 text-white flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <!-- Form View -->
+      <div id="order-form-container">
+        <span class="text-[11px] font-bold tracking-[0.28em] text-blue-400 uppercase">VIP Reservation</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-1 mb-4">Buyurtma Berish</h3>
+
+        <!-- Selected Helicopter Summary -->
+        <div class="p-4 rounded-2xl bg-[#131A26] border border-blue-500/25 mb-6">
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Tanlangan vertolyot:</p>
+          <p id="order-heli-name" class="text-base font-bold text-white mt-0.5"></p>
+          <p id="order-heli-price" class="text-lg font-display font-bold text-blue-400 mt-1"></p>
+        </div>
+
+        <form id="order-form" class="space-y-4">
+          <div>
+            <label for="customer-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Ism
+            </label>
+            <input
+              type="text"
+              id="customer-name"
+              required
+              placeholder="Ismingizni kiriting"
+              class="w-full px-4 py-3.5 rounded-xl bg-[#070A0F] border border-slate-700 focus:border-blue-500 focus:outline-none text-white text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="customer-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Telefon raqam
+            </label>
+            <input
+              type="tel"
+              id="customer-phone"
+              required
+              placeholder="+998 90 123 45 67"
+              class="w-full px-4 py-3.5 rounded-xl bg-[#070A0F] border border-slate-700 focus:border-blue-500 focus:outline-none text-white text-sm"
+            />
+          </div>
+
+          <button type="submit" class="w-full py-4 mt-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-blue-600/30 transition-all btn-shimmer">
+            BUYURTMANI TASDIQLASH
+          </button>
+        </form>
+      </div>
+
+      <!-- Success Confirmation View -->
+      <div id="order-success-container" class="hidden text-center py-6">
+        <div class="w-16 h-16 rounded-full bg-blue-600/20 border border-blue-500 flex items-center justify-center mx-auto mb-5 text-blue-400">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h4 class="font-display text-xl font-bold text-white leading-snug mb-3">
+          BUYURTMANGIZ QABUL QILINDI! TEZ ORADA SIZ BILAN BOG‘LANAMIZ.
+        </h4>
+        <p id="order-success-detail" class="text-xs text-slate-400 mb-6"></p>
+        <button id="done-order-btn" class="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider transition-all">
+          Yopish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
